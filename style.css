@@ -1,0 +1,98 @@
+:root {
+  --green: #28745b;
+  --paper: #fffef9;
+  --ink: #263b33;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: #f2f1e9;
+}
+
+main {
+  width: min(100%, 520px);
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px #27392d18;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0 16px;
+}
+
+#task {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d5ddd7;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: var(--green);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1f5d49;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eceeea;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--green);
+}
+
+input:checked + span {
+  color: #89958e;
+  text-decoration: line-through;
+}
+
+#empty {
+  color: #77847c;
+  text-align: center;
+}
+
+
