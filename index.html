@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>待办清单</title>
+  <style>
+    /* 练习：修改这里的主题色，保存后刷新网页。 */
+    :root { --accent: #226653; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 56px 18px;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font: 16px/1.6 system-ui, sans-serif;
+      color: #263732;
+      background: radial-gradient(#d8d8cd 0.8px, transparent 1px) 0 0 / 18px 18px #f5f4ed;
+    }
+    main {
+      position: relative;
+      width: min(100%, 540px);
+      padding: 38px clamp(20px, 5vw, 40px) 26px;
+      border: 1px solid #e4e2d9;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 12px 36px #423b2310, 0 3px 5px #423b2309;
+    }
+    /* 纸张顶部的小胶带 */
+    main::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 116px;
+      height: 28px;
+      transform: translateX(-50%) rotate(-4deg);
+      background: #f9d770b5;
+    }
+    header, form, li, label { display: flex; align-items: center; gap: 12px; }
+    header, li { justify-content: space-between; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+    #count { color: var(--accent); font-size: 14px; }
+    form { margin: 24px 0 12px; gap: 8px; }
+    input, button { font: inherit; }
+    #task { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #ccd5d0; border-radius: 8px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; background: var(--accent); color: white; padding: 11px 18px; }
+    button:hover { filter: brightness(1.12); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { min-height: 58px; padding: 8px 0; }
+    li + li { border-top: 1px solid #eceeea; }
+    label { flex: 1; min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
+    input[type="checkbox"] { width: 19px; height: 19px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+    input:checked + span { text-decoration: line-through; color: #87918c; }
+    li button { padding: 0; width: 36px; height: 36px; background: none; color: #83908a; font-size: 23px; }
+    li button:hover { color: #b3392c; background: #fff0eb; }
+    #empty { text-align: center; color: #68756f; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <!-- 练习：把下面的标题改成自己的清单名称。 -->
+      <h1>待办清单</h1>
+      <span id="count" aria-live="polite"></span>
+    </header>
+    <form>
+      <input id="task" aria-label="新任务" placeholder="添加一件待办事项…" autocomplete="off" required>
+      <button type="submit">＋ 添加</button>
+    </form>
+    <ul></ul>
+    <p id="empty" hidden>清单是空的，添加第一件事吧。</p>
+  </main>
+
+  <script>
+    const form = document.querySelector('form');
+    const input = document.querySelector('#task');
+    const list = document.querySelector('ul');
+    const count = document.querySelector('#count');
+    const empty = document.querySelector('#empty');
+
+    // 首次打开时显示的示例任务
+    let tasks = [
+      { text: '准备好 index.html', done: true },
+      { text: '完成第一次 Git 提交', done: false },
+      { text: '把代码推送到 GitHub', done: false }
+    ];
+    try {
+      const saved = localStorage.getItem('git-practice-todos');
+      if (saved) tasks = JSON.parse(saved);
+    } catch { /* 浏览器禁用本地存储时，仍可使用示例清单。 */ }
+
+    // 根据任务数组更新页面
+    function render() {
+      list.replaceChildren();
+      const finished = tasks.filter(task => task.done).length;
+      count.textContent = `已完成 ${finished} / ${tasks.length}`;
+      empty.hidden = tasks.length !== 0;
+
+      tasks.forEach((task, index) => {
+        const row = document.createElement('li');
+        row.innerHTML = '<label><input type="checkbox"><span></span></label><button type="button">×</button>';
+        row.querySelector('span').textContent = task.text;
+
+        const checkbox = row.querySelector('input');
+        checkbox.checked = task.done;
+        checkbox.onchange = () => {
+          task.done = checkbox.checked;
+          saveAndRender();
+        };
+
+        const remove = row.querySelector('button');
+        remove.setAttribute('aria-label', '删除：' + task.text);
+        remove.onclick = () => {
+          tasks.splice(index, 1);
+          saveAndRender();
+        };
+        list.append(row);
+      });
+    }
+
+    function saveAndRender() {
+      try {
+        localStorage.setItem('git-practice-todos', JSON.stringify(tasks));
+      } catch { /* 存储不可用时，仅保留本次打开的修改。 */ }
+      render();
+    }
+
+    // 点击“添加”或按回车时新增任务
+    form.onsubmit = event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      saveAndRender();
+      input.value = '';
+      input.focus();
+    };
+
+    render();
+  </script>
+</body>
+</html>
